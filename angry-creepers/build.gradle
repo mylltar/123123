@@ -52,8 +52,9 @@ java {
     withSourcesJar()
 }
 
-jar {
-    from sourceSets.main.output
+tasks.named('jar', Jar) {
+    from(sourceSets.main.output)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.register("debugSourceSets") {
