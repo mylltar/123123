@@ -23,20 +23,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Debug project
-        working-directory: angry-creepers
-        run: |
-          echo "=== CURRENT DIRECTORY ==="
-          pwd
-          echo "=== PROJECT FILES ==="
-          find . -maxdepth 7 -type f | sort
-          echo "=== GRADLE SOURCESETS ==="
-          gradle -q sourceSets
-          echo "=== JAVA SOURCES ==="
-          find src/main/java -type f
-          echo "=== RESOURCES ==="
-          find src/main/resources -type f
-
       - name: Check project files
         run: |
           echo "=== Java sources ==="
