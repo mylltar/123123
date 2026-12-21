@@ -22,10 +22,12 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
 
       - name: Build remapped mod
         working-directory: angry-creepers
-        run: gradle clean remapJar
+        run: gradle clean build
 
       - name: Verify mod
         working-directory: angry-creepers
@@ -33,9 +35,9 @@ jobs:
           echo "=== BUILD OUTPUT ==="
           find build -type f -name '*.jar' -exec ls -lh {} \;
 
-          JAR="build/libs/angry-creepers-${{ github.ref_name == 'main' && '1.0.0' || '1.0.0' }}.jar"
+          JAR="build/libs/angry-creepers-1.0.0.jar"
 
-          echo "=== CHECKING $JAR ==="
+          echo "=== CHECKING FINAL JAR ==="
           test -f "$JAR"
 
           jar tf "$JAR" | tee jar-content.txt
@@ -43,9 +45,12 @@ jobs:
           grep -q 'fabric.mod.json' jar-content.txt
           grep -q 'AngryCreepers.class' jar-content.txt
           grep -q 'CreeperEntityMixin.class' jar-content.txt
+          grep -q 'MobEntityAccessor.class' jar-content.txt
+
+          echo "MOD JAR VERIFIED"
 
       - name: Upload mod
         uses: actions/upload-artifact@v4
         with:
           name: angry-creepers-mod
-          path: angry-creepers/build/libs/*.jar
+          path: angry-creepers/build/libs/angry-creepers-1.0.0.jar
