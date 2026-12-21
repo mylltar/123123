@@ -25,27 +25,50 @@ jobs:
 
       - name: Check project files
         run: |
-          echo "=== Java sources ==="
+          echo "=== JAVA SOURCES ==="
           find angry-creepers/src/main/java -type f
-          echo "=== Resources ==="
+
+          echo "=== RESOURCES ==="
           find angry-creepers/src/main/resources -type f
+
           test -f angry-creepers/src/main/resources/fabric.mod.json
 
       - name: Build mod
         working-directory: angry-creepers
         run: gradle clean build
 
-      - name: Verify JAR
+      - name: Debug build output
+        working-directory: angry-creepers
         run: |
-          JAR=$(find angry-creepers/build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
+          echo "=== COMPILED CLASSES ==="
+          find build/classes -type f -print || true
+
+          echo "=== PROCESSED RESOURCES ==="
+          find build/resources -type f -print || true
+
+          echo "=== ALL JARS ==="
+          find build/libs -type f -name '*.jar' -exec ls -lh {} \;
+
+          echo "=== JAR CONTENTS ==="
+          for JAR in build/libs/*.jar; do
+            echo "Checking $JAR"
+            jar tf "$JAR"
+          done
+
+      - name: Verify JAR
+        working-directory: angry-creepers
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
+
           test -n "$JAR"
-          echo "Checking $JAR"
           jar tf "$JAR" | tee jar-content.txt
+
           grep -q 'fabric.mod.json' jar-content.txt
           grep -q 'AngryCreepers.class' jar-content.txt
           grep -q 'CreeperEntityMixin.class' jar-content.txt
 
       - name: Upload mod
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: angry-creepers-mod
