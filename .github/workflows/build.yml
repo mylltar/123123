@@ -37,7 +37,7 @@ jobs:
         working-directory: angry-creepers
         run: gradle clean build
 
-            - name: Debug Gradle sources
+      - name: Debug Gradle sources
         working-directory: angry-creepers
         run: gradle debugSourceSets
         
