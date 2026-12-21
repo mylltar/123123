@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "angry_creepers",
+  "version": "${version}",
+  "name": "Angry Creepers & Main Character Syndrome",
+  "description": "Криперы агрятся на всех, а случайным игрокам иногда достаётся синдром главного героя.",
+  "authors": ["Kiryuha"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["ru.kiryuha.angrycreepers.AngryCreepers"]
+  },
+  "mixins": ["angry_creepers.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
