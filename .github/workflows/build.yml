@@ -1,0 +1,39 @@
+
+name: Build Minecraft Mod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build mod
+        working-directory: angry-creepers
+        run: gradle build
+
+      - name: Verify JAR
+        run: |
+          ls -lh angry-creepers/build/libs/
+          jar tf angry-creepers/build/libs/*.jar | head -40
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: angry-creepers-mod
+          path: angry-creepers/build/libs/*.jar
