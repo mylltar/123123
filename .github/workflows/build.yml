@@ -59,12 +59,22 @@ jobs:
             jar tf "$JAR"
           done
 
+      
       - name: Verify JAR
         working-directory: angry-creepers
         run: |
-          JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
+          echo "=== ALL JARS ==="
+          find build/libs -type f -name '*.jar' -exec ls -lh {} \;
 
+          JAR=$(find build/libs -maxdepth 1 -name '*remapped*.jar' | head -1)
+
+          if [ -z "$JAR" ]; then
+            JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
+          fi
+
+          echo "=== SELECTED JAR: $JAR ==="
           test -n "$JAR"
+
           jar tf "$JAR" | tee jar-content.txt
 
           grep -q 'fabric.mod.json' jar-content.txt
