@@ -23,14 +23,27 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Check project files
+        run: |
+          echo "=== Java sources ==="
+          find angry-creepers/src/main/java -type f
+          echo "=== Resources ==="
+          find angry-creepers/src/main/resources -type f
+          test -f angry-creepers/src/main/resources/fabric.mod.json
+
       - name: Build mod
         working-directory: angry-creepers
-        run: gradle build
+        run: gradle clean build
 
       - name: Verify JAR
         run: |
-          ls -lh angry-creepers/build/libs/
-          jar tf angry-creepers/build/libs/*.jar | head -40
+          JAR=$(find angry-creepers/build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
+          test -n "$JAR"
+          echo "Checking $JAR"
+          jar tf "$JAR" | tee jar-content.txt
+          grep -q 'fabric.mod.json' jar-content.txt
+          grep -q 'AngryCreepers.class' jar-content.txt
+          grep -q 'CreeperEntityMixin.class' jar-content.txt
 
       - name: Upload mod
         uses: actions/upload-artifact@v4
