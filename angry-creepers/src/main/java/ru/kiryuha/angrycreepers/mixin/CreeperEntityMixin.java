@@ -4,7 +4,6 @@ package ru.kiryuha.angrycreepers.mixin;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -12,8 +11,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,8 +20,6 @@ import ru.kiryuha.angrycreepers.AngryCreepers;
 
 @Mixin(CreeperEntity.class)
 public abstract class CreeperEntityMixin {
-
-    @Shadow @Final protected GoalSelector targetSelector;
 
     @Unique
     private String angryCreepers$getVariant() {
@@ -38,15 +33,20 @@ public abstract class CreeperEntityMixin {
     private void angryCreepers$addTargets(CallbackInfo ci) {
         CreeperEntity creeper = (CreeperEntity) (Object) this;
 
-        targetSelector.add(1, new ActiveTargetGoal<>(
-                creeper,
-                LivingEntity.class,
-                10,
-                true,
-                false,
-                entity -> entity.isAlive()
-                        && !(entity instanceof CreeperEntity)
-        ));
+        MobEntityAccessor accessor = (MobEntityAccessor) creeper;
+
+        accessor.angryCreepers$getTargetSelector().add(
+                1,
+                new ActiveTargetGoal<>(
+                        creeper,
+                        LivingEntity.class,
+                        10,
+                        true,
+                        false,
+                        entity -> entity.isAlive()
+                                && !(entity instanceof CreeperEntity)
+                )
+        );
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
