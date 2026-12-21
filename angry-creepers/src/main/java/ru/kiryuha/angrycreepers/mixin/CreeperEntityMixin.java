@@ -137,7 +137,6 @@ public abstract class CreeperEntityMixin {
                 );
 
                 tnt.setFuse(80);
-                tnt.ignite();
                 world.spawnEntity(tnt);
             }
         }
