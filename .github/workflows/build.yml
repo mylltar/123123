@@ -23,27 +23,29 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build
+      - name: Build remapped mod
         working-directory: angry-creepers
-        run: gradle clean build remapJar --info
+        run: gradle clean remapJar
 
-      - name: Inspect Loom artifacts
+      - name: Verify mod
         working-directory: angry-creepers
         run: |
-          echo "=== ALL BUILD FILES ==="
-          find build -type f | sort
-
-          echo "=== ALL JARS ==="
+          echo "=== BUILD OUTPUT ==="
           find build -type f -name '*.jar' -exec ls -lh {} \;
 
-          echo "=== JAR CONTENTS ==="
-          find build -type f -name '*.jar' -exec sh -c '
-            echo "----- $1 -----"
-            jar tf "$1"
-          ' _ {} \;
+          JAR="build/libs/angry-creepers-${{ github.ref_name == 'main' && '1.0.0' || '1.0.0' }}.jar"
 
-          echo "=== REMAP TASK DETAILS ==="
-          gradle help --task remapJar
+          echo "=== CHECKING $JAR ==="
+          test -f "$JAR"
 
-          echo "=== JAR TASK DETAILS ==="
-          gradle help --task jar
+          jar tf "$JAR" | tee jar-content.txt
+
+          grep -q 'fabric.mod.json' jar-content.txt
+          grep -q 'AngryCreepers.class' jar-content.txt
+          grep -q 'CreeperEntityMixin.class' jar-content.txt
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: angry-creepers-mod
+          path: angry-creepers/build/libs/*.jar
