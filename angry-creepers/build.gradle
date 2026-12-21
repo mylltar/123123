@@ -55,3 +55,18 @@ java {
 jar {
     from sourceSets.main.output
 }
+
+tasks.register("debugSourceSets") {
+    doLast {
+        println "JAVA SOURCES:"
+        sourceSets.main.java.files.each { println it }
+
+        println "RESOURCES:"
+        sourceSets.main.resources.files.each { println it }
+
+        println "COMPILED CLASSES:"
+        fileTree("$buildDir/classes/java/main").files.each {
+            println it
+        }
+    }
+}
