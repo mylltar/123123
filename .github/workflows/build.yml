@@ -35,7 +35,7 @@ jobs:
 
       - name: Build mod
         working-directory: angry-creepers
-        run: gradle clean build
+        run: gradle clean remapJar
 
       - name: Debug Gradle sources
         working-directory: angry-creepers
