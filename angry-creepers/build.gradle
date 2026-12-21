@@ -52,26 +52,25 @@ java {
     withSourcesJar()
 }
 
-// Явно добавляем скомпилированные классы и ресурсы в JAR.
-tasks.named('jar', Jar) {
-    dependsOn tasks.named('compileJava')
-    dependsOn tasks.named('processResources')
+// Упаковка исходных классов и ресурсов.
+tasks.named('jar') {
+    dependsOn tasks.named('classes')
 
-    from(layout.buildDirectory.dir('classes/java/main'))
-    from(layout.buildDirectory.dir('resources/main'))
+    from(sourceSets.main.output)
+
+    include 'ru/**'
+    include 'fabric.mod.json'
+    include 'angry_creepers.mixins.json'
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-// Диагностика содержимого сборки.
 tasks.register("debugSourceSets") {
     dependsOn tasks.named('classes')
 
     doLast {
         println "JAVA SOURCES:"
-        sourceSets.main.java.files.each {
-            println it
-        }
+        sourceSets.main.java.files.each { println it }
 
         println "COMPILED CLASSES:"
         fileTree(layout.buildDirectory.dir('classes/java/main')).files.each {
