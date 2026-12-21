@@ -32,31 +32,39 @@ jobs:
 
       - name: Build mod
         working-directory: angry-creepers
-        run: gradle clean remapJar
+        run: gradle clean build remapJar --info
 
-      - name: Find and verify JAR
+      - name: Diagnose Loom remapping
         working-directory: angry-creepers
         run: |
+          echo "=== JAR TASK ==="
+          gradle help --task jar
+
+          echo "=== REMAP TASK ==="
+          gradle help --task remapJar
+
           echo "=== ALL JARS ==="
           find build -type f -name '*.jar' -exec ls -lh {} \;
 
-          echo "=== JAR CONTENTS ==="
-          find build -type f -name '*.jar' -exec sh -c '
-            echo "FILE: $1"
-            jar tf "$1"
-          ' _ {} \;
+          echo "=== REMAP OUTPUT ==="
+          find build -type f \( -name '*remap*' -o -name '*angry-creepers*.jar' \)
 
+          echo "=== REMAP TASK INFO ==="
+          gradle tasks --all | grep -i remap || true
+
+      - name: Verify JAR
+        working-directory: angry-creepers
+        run: |
           JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' ! -name '*dev*' | head -1)
 
+          echo "Selected JAR: $JAR"
           test -n "$JAR"
-          jar tf "$JAR" > jar-content.txt
+
+          jar tf "$JAR" | tee jar-content.txt
 
           grep -q 'fabric.mod.json' jar-content.txt
           grep -q 'AngryCreepers.class' jar-content.txt
           grep -q 'CreeperEntityMixin.class' jar-content.txt
-
-          echo "=== VALID MOD: $JAR ==="
-          ls -lh "$JAR"
 
       - name: Upload mod
         if: success()
