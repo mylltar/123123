@@ -23,51 +23,35 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check project files
+      - name: Check sources
         run: |
-          echo "=== JAVA SOURCES ==="
           find angry-creepers/src/main/java -type f
-          echo "=== RESOURCES ==="
           find angry-creepers/src/main/resources -type f
 
-      - name: Build mod
+      - name: Build remapped mod
         working-directory: angry-creepers
-        run: gradle clean build remapJar --info
+        run: gradle clean remapJar
 
-      - name: Diagnose Loom remapping
-        working-directory: angry-creepers
-        run: |
-          echo "=== JAR TASK ==="
-          gradle help --task jar
-
-          echo "=== REMAP TASK ==="
-          gradle help --task remapJar
-
-          echo "=== ALL JARS ==="
-          find build -type f -name '*.jar' -exec ls -lh {} \;
-
-          echo "=== REMAP OUTPUT ==="
-          find build -type f \( -name '*remap*' -o -name '*angry-creepers*.jar' \)
-
-          echo "=== REMAP TASK INFO ==="
-          gradle tasks --all | grep -i remap || true
-
-      - name: Verify JAR
+      - name: Verify remapped JAR
         working-directory: angry-creepers
         run: |
-          JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' ! -name '*dev*' | head -1)
+          echo "=== REMAPPED JAR ==="
+          find build/libs -type f -name '*.jar' -exec ls -lh {} \;
 
-          echo "Selected JAR: $JAR"
+          JAR=$(find build/libs -maxdepth 1 -name '*-1.0.0.jar' ! -name '*sources*' | head -1)
+
           test -n "$JAR"
 
+          echo "=== CONTENTS ==="
           jar tf "$JAR" | tee jar-content.txt
 
           grep -q 'fabric.mod.json' jar-content.txt
           grep -q 'AngryCreepers.class' jar-content.txt
           grep -q 'CreeperEntityMixin.class' jar-content.txt
 
+          echo "MOD ARCHIVE VERIFIED"
+
       - name: Upload mod
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: angry-creepers-mod
