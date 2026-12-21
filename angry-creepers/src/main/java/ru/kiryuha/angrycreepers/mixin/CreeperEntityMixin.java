@@ -90,7 +90,7 @@ public abstract class CreeperEntityMixin {
         }
     }
 
-    @Inject(method = "explode", at = @At("HEAD"))
+    @Inject(method = "explode", at = @At("TAIL"))
     private void angryCreepers$specialExplosion(CallbackInfo ci) {
         CreeperEntity creeper = (CreeperEntity) (Object) this;
 
@@ -102,6 +102,7 @@ public abstract class CreeperEntityMixin {
         ServerWorld world = (ServerWorld) creeper.getWorld();
         BlockPos center = creeper.getBlockPos();
 
+        // Паук: паутина появляется ПОСЛЕ обычного взрыва
         if (variant.equals(AngryCreepers.SPIDER)) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
@@ -119,6 +120,7 @@ public abstract class CreeperEntityMixin {
             }
         }
 
+        // TNT: дополнительный динамит с фитилём 2 секунды
         if (variant.equals(AngryCreepers.TNT)) {
             BlockPos pos = world.getTopPosition(
                     Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
@@ -136,7 +138,7 @@ public abstract class CreeperEntityMixin {
                         0
                 );
 
-                tnt.setFuse(80);
+                tnt.setFuse(40);
                 world.spawnEntity(tnt);
             }
         }
