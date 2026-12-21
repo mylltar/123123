@@ -27,59 +27,36 @@ jobs:
         run: |
           echo "=== JAVA SOURCES ==="
           find angry-creepers/src/main/java -type f
-
           echo "=== RESOURCES ==="
           find angry-creepers/src/main/resources -type f
-
-          test -f angry-creepers/src/main/resources/fabric.mod.json
 
       - name: Build mod
         working-directory: angry-creepers
         run: gradle clean remapJar
 
-      - name: Debug Gradle sources
-        working-directory: angry-creepers
-        run: gradle debugSourceSets
-        
-      - name: Debug build output
+      - name: Find and verify JAR
         working-directory: angry-creepers
         run: |
-          echo "=== COMPILED CLASSES ==="
-          find build/classes -type f -print || true
-
-          echo "=== PROCESSED RESOURCES ==="
-          find build/resources -type f -print || true
-
           echo "=== ALL JARS ==="
-          find build/libs -type f -name '*.jar' -exec ls -lh {} \;
+          find build -type f -name '*.jar' -exec ls -lh {} \;
 
           echo "=== JAR CONTENTS ==="
-          for JAR in build/libs/*.jar; do
-            echo "Checking $JAR"
-            jar tf "$JAR"
-          done
+          find build -type f -name '*.jar' -exec sh -c '
+            echo "FILE: $1"
+            jar tf "$1"
+          ' _ {} \;
 
-      
-      - name: Verify JAR
-        working-directory: angry-creepers
-        run: |
-          echo "=== ALL JARS ==="
-          find build/libs -type f -name '*.jar' -exec ls -lh {} \;
+          JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' ! -name '*dev*' | head -1)
 
-          JAR=$(find build/libs -maxdepth 1 -name '*remapped*.jar' | head -1)
-
-          if [ -z "$JAR" ]; then
-            JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -1)
-          fi
-
-          echo "=== SELECTED JAR: $JAR ==="
           test -n "$JAR"
-
-          jar tf "$JAR" | tee jar-content.txt
+          jar tf "$JAR" > jar-content.txt
 
           grep -q 'fabric.mod.json' jar-content.txt
           grep -q 'AngryCreepers.class' jar-content.txt
           grep -q 'CreeperEntityMixin.class' jar-content.txt
+
+          echo "=== VALID MOD: $JAR ==="
+          ls -lh "$JAR"
 
       - name: Upload mod
         if: success()
