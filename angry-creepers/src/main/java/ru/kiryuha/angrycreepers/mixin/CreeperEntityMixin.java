@@ -7,10 +7,10 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
@@ -125,10 +125,7 @@ public abstract class CreeperEntityMixin {
                     center
             );
 
-            var tnt = net.minecraft.entity.EntityType.TNT.create(
-                    world,
-                    net.minecraft.entity.SpawnReason.TRIGGERED
-            );
+            var tnt = net.minecraft.entity.EntityType.TNT.create(world);
 
             if (tnt != null) {
                 tnt.refreshPositionAndAngles(
@@ -138,6 +135,7 @@ public abstract class CreeperEntityMixin {
                         0,
                         0
                 );
+
                 tnt.setFuse(80);
                 tnt.ignite();
                 world.spawnEntity(tnt);
