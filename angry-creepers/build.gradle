@@ -2,7 +2,6 @@
 plugins {
     id 'fabric-loom' version '1.8-SNAPSHOT'
     id 'maven-publish'
-    id 'java'
 }
 
 version = project.mod_version
@@ -27,13 +26,6 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-sourceSets {
-    main {
-        java.srcDirs = ['src/main/java']
-        resources.srcDirs = ['src/main/resources']
-    }
-}
-
 processResources {
     inputs.property "version", project.version
 
@@ -50,36 +42,4 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
     withSourcesJar()
-}
-
-// Упаковка исходных классов и ресурсов.
-tasks.named('jar') {
-    dependsOn tasks.named('classes')
-
-    from(sourceSets.main.output)
-
-    include 'ru/**'
-    include 'fabric.mod.json'
-    include 'angry_creepers.mixins.json'
-
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-tasks.register("debugSourceSets") {
-    dependsOn tasks.named('classes')
-
-    doLast {
-        println "JAVA SOURCES:"
-        sourceSets.main.java.files.each { println it }
-
-        println "COMPILED CLASSES:"
-        fileTree(layout.buildDirectory.dir('classes/java/main')).files.each {
-            println it
-        }
-
-        println "PROCESSED RESOURCES:"
-        fileTree(layout.buildDirectory.dir('resources/main')).files.each {
-            println it
-        }
-    }
 }
