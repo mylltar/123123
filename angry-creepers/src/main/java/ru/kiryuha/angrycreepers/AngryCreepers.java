@@ -16,6 +16,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
+import ru.kiryuha.angrycreepers.mixin.CreeperEntityAccessor;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -28,11 +30,12 @@ public class AngryCreepers implements ModInitializer {
     public static final String SLOW = "МЕДЛЕННЫЙ КРИПЕР";
     public static final String TNT = "КРИПЕР-ТНТ";
     public static final String COURIER = "КРИПЕР-КУРЬЕР";
+    public static final String BLITZ = "КРИПЕР-ВСПЫШКА";
 
     private static final Random RANDOM = new Random();
 
     private static final String[] VARIANTS = {
-        SPIDER, ROCKET, FAST, SLOW, TNT
+        SPIDER, ROCKET, FAST, SLOW, TNT, BLITZ
     };
 
     private static int spawnTimer = 0;
@@ -55,7 +58,6 @@ public class AngryCreepers implements ModInitializer {
 
         if (players.isEmpty()) return;
 
-        // Обычные мутировавшие криперы каждые 30 секунд
         if (spawnTimer >= 600) {
             spawnTimer = 0;
 
@@ -78,7 +80,6 @@ public class AngryCreepers implements ModInitializer {
             );
         }
 
-        // Особый курьер каждые 2 минуты
         if (courierTimer >= 2400) {
             courierTimer = 0;
 
@@ -156,6 +157,7 @@ public class AngryCreepers implements ModInitializer {
             case FAST -> Formatting.YELLOW;
             case SLOW -> Formatting.BLUE;
             case TNT -> Formatting.RED;
+            case BLITZ -> Formatting.GOLD;
             default -> Formatting.GREEN;
         };
 
@@ -165,6 +167,11 @@ public class AngryCreepers implements ModInitializer {
 
         creeper.setCustomNameVisible(true);
         creeper.setGlowing(true);
+
+        if (variant.equals(BLITZ)) {
+            ((CreeperEntityAccessor) creeper)
+                .angryCreepers$setFuseTime(8);
+        }
 
         Scoreboard scoreboard = server.getScoreboard();
 
