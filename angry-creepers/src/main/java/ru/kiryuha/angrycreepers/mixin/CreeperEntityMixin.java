@@ -133,12 +133,13 @@ public abstract class CreeperEntityMixin {
     // Уменьшаем радиус взрыва ракеты
     @Inject(method = "explode", at = @At("HEAD"))
     private void angryCreepers$rocketExplosion(CallbackInfo ci) {
-        CreeperEntity creeper = (CreeperEntity) (Object) this;
+    CreeperEntity creeper = (CreeperEntity) (Object) this;
 
-        if (angryCreepers$getVariant().equals(AngryCreepers.ROCKET)) {
-            creeper.setExplosionRadius(1);
-        }
+    if (angryCreepers$getVariant().equals(AngryCreepers.ROCKET)) {
+        ((CreeperEntityAccessor) creeper)
+                .angryCreepers$setExplosionRadius(1);
     }
+}
 
     @Inject(method = "explode", at = @At("TAIL"))
     private void angryCreepers$specialExplosion(CallbackInfo ci) {
