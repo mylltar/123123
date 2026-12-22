@@ -7,9 +7,12 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
@@ -22,12 +25,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.kiryuha.angrycreepers.AngryCreepers;
 
 import java.util.Random;
+import java.util.UUID;
 
 @Mixin(CreeperEntity.class)
 public abstract class CreeperEntityMixin {
 
     @Unique
     private static final Random angryCreepers$random = new Random();
+
+    @Unique
+    private UUID angryCreepers$lastRocketTarget = null;
 
     @Unique
     private String angryCreepers$getVariant() {
@@ -79,6 +86,29 @@ public abstract class CreeperEntityMixin {
         if (variant.equals(AngryCreepers.ROCKET)) {
             LivingEntity target = creeper.getTarget();
 
+            if (target instanceof PlayerEntity player) {
+                UUID targetId = player.getUuid();
+
+                if (!targetId.equals(angryCreepers$lastRocketTarget)) {
+                    if (!creeper.getWorld().isClient) {
+                        player.getWorld().playSound(
+                                null,
+                                player.getX(),
+                                player.getY(),
+                                player.getZ(),
+                                SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH,
+                                SoundCategory.HOSTILE,
+                                1.0F,
+                                1.0F
+                        );
+                    }
+
+                    angryCreepers$lastRocketTarget = targetId;
+                }
+            } else {
+                angryCreepers$lastRocketTarget = null;
+            }
+
             if (target != null && target.isAlive()) {
                 double dx = target.getX() - creeper.getX();
                 double dy = target.getEyeY() - creeper.getY();
@@ -95,6 +125,18 @@ public abstract class CreeperEntityMixin {
                     creeper.velocityModified = true;
                 }
             }
+        } else {
+            angryCreepers$lastRocketTarget = null;
+        }
+    }
+
+    // Уменьшаем радиус взрыва ракеты
+    @Inject(method = "explode", at = @At("HEAD"))
+    private void angryCreepers$rocketExplosion(CallbackInfo ci) {
+        CreeperEntity creeper = (CreeperEntity) (Object) this;
+
+        if (angryCreepers$getVariant().equals(AngryCreepers.ROCKET)) {
+            creeper.setExplosionRadius(1);
         }
     }
 
@@ -110,7 +152,7 @@ public abstract class CreeperEntityMixin {
         ServerWorld world = (ServerWorld) creeper.getWorld();
         BlockPos center = creeper.getBlockPos();
 
-        // Паук: паутина появляется после взрыва
+        // Паук: паутина после взрыва
         if (variant.equals(AngryCreepers.SPIDER)) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
@@ -151,7 +193,7 @@ public abstract class CreeperEntityMixin {
             }
         }
 
-        // Курьер: сундук со случайной добычей после взрыва
+        // Курьер: сундук со случайной добычей
         if (variant.equals(AngryCreepers.COURIER)) {
             BlockPos chestPos = world.getTopPosition(
                     Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
