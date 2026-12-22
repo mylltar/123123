@@ -2,10 +2,13 @@
 package ru.kiryuha.angrycreepers.mixin;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -18,8 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ru.kiryuha.angrycreepers.AngryCreepers;
 
+import java.util.Random;
+
 @Mixin(CreeperEntity.class)
 public abstract class CreeperEntityMixin {
+
+    @Unique
+    private static final Random angryCreepers$random = new Random();
 
     @Unique
     private String angryCreepers$getVariant() {
@@ -102,7 +110,7 @@ public abstract class CreeperEntityMixin {
         ServerWorld world = (ServerWorld) creeper.getWorld();
         BlockPos center = creeper.getBlockPos();
 
-        // Паук: паутина появляется ПОСЛЕ обычного взрыва
+        // Паук: паутина появляется после взрыва
         if (variant.equals(AngryCreepers.SPIDER)) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
@@ -120,7 +128,7 @@ public abstract class CreeperEntityMixin {
             }
         }
 
-        // TNT: дополнительный динамит с фитилём 2 секунды
+        // TNT-крипер: дополнительный TNT с фитилём 2 секунды
         if (variant.equals(AngryCreepers.TNT)) {
             BlockPos pos = world.getTopPosition(
                     Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
@@ -140,6 +148,64 @@ public abstract class CreeperEntityMixin {
 
                 tnt.setFuse(40);
                 world.spawnEntity(tnt);
+            }
+        }
+
+        // Курьер: сундук со случайной добычей после взрыва
+        if (variant.equals(AngryCreepers.COURIER)) {
+            BlockPos chestPos = world.getTopPosition(
+                    Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                    center
+            );
+
+            if (world.getBlockState(chestPos).isAir()
+                    && world.setBlockState(
+                            chestPos,
+                            Blocks.CHEST.getDefaultState()
+                    )) {
+
+                if (world.getBlockEntity(chestPos)
+                        instanceof ChestBlockEntity chest) {
+
+                    net.minecraft.item.Item[] loot = {
+                            Items.IRON_INGOT,
+                            Items.GOLD_INGOT,
+                            Items.EMERALD,
+                            Items.DIAMOND,
+                            Items.BREAD,
+                            Items.COOKED_BEEF,
+                            Items.ARROW,
+                            Items.EXPERIENCE_BOTTLE,
+                            Items.ENDER_PEARL,
+                            Items.OBSIDIAN,
+                            Items.GOLDEN_APPLE,
+                            Items.COPPER_INGOT
+                    };
+
+                    boolean[] usedSlots = new boolean[27];
+
+                    for (int i = 0; i < 8; i++) {
+                        int slot;
+
+                        do {
+                            slot = angryCreepers$random.nextInt(27);
+                        } while (usedSlots[slot]);
+
+                        usedSlots[slot] = true;
+
+                        net.minecraft.item.Item item =
+                                loot[angryCreepers$random.nextInt(loot.length)];
+
+                        int amount = 1 + angryCreepers$random.nextInt(4);
+
+                        chest.setStack(
+                                slot,
+                                new ItemStack(item, amount)
+                        );
+                    }
+
+                    chest.markDirty();
+                }
             }
         }
     }
